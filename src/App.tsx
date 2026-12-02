@@ -3,7 +3,7 @@ import {
 } from 'react'
 import { flushSync } from 'react-dom'
 import {
-  Box, CheckCheck, ChevronDown, ClipboardList, Copy, Download, Eye, LockKeyhole, UnlockKeyhole,
+  Bookmark, Box, CheckCheck, ChevronDown, ClipboardList, Cloud, Copy, Download, Eye, LockKeyhole, UnlockKeyhole,
   FileImage, FileJson, Grid2X2, Hand, Keyboard, Layers2, Maximize, Minus,
   MousePointer2, Plus, RotateCcw, RotateCw, Scan, Shapes, Trash2, Upload, X, Check, CircleCheck, Smartphone, Ruler,
 } from 'lucide-react'
@@ -14,6 +14,14 @@ import { LeftPanel, RightPanel } from './Panels'
 import { MiniShell, type MiniTab } from './MiniShell'
 import { RentBenchmarkCard } from './RentBenchmarkCard'
 import { CustomSelect } from './CustomSelect'
+import { CloudVault } from './CloudVault'
+import {
+  cloudApi,
+  type AuthCapabilities,
+  type CloudUser,
+  type SavedRoomDetail,
+  type SavedRoomSummary,
+} from './cloudApi'
 import { useRentBenchmarks } from './rentBenchmarks'
 import { RoomFeatures } from './RoomFeatures'
 import { useStageCamera } from './useStageCamera'
@@ -103,6 +111,20 @@ export default function App() {
   const [saved, setSaved] = useState(true)
   const [toast, setToast] = useState('')
   const [manualCopy, setManualCopy] = useState('')
+  const [vaultOpen, setVaultOpen] = useState(false)
+  const [cloudUser, setCloudUser] = useState<CloudUser | null>(null)
+  const [authCaps, setAuthCaps] = useState<AuthCapabilities>({ passwordAuth: true, emailOtpEnabled: false, emailProvider: null })
+  const [cloudRooms, setCloudRooms] = useState<SavedRoomSummary[]>([])
+  const [loadingCloudRooms, setLoadingCloudRooms] = useState(false)
+  const [activeCloudRoomId, setActiveCloudRoomId] = useState<string | null>(null)
+  const [cloudSyncState, setCloudSyncState] = useState<'idle' | 'syncing' | 'synced'>('idle')
+  const [sharedPreview, setSharedPreview] = useState<SavedRoomDetail | null>(null)
+  const skipAutoSyncRef = useRef(false)
+  const skipPrefSyncRef = useRef(true)
+  const activeCloudRoom = useMemo(
+    () => cloudRooms.find(r => r.id === activeCloudRoomId) ?? null,
+    [cloudRooms, activeCloudRoomId],
+  )
   const [stageRipples, setStageRipples] = useState<{ id: number; x: number; y: number }[]>([])
   const rippleSeq = useRef(0)
   const spawnStageRipple = (clientX: number, clientY: number, container: HTMLElement) => {
@@ -113,6 +135,110 @@ export default function App() {
   }
   const dialog = useRef<HTMLDialogElement>(null)
   const notify = useCallback((message: string) => setToast(message), [])
+  const refreshCloudRooms = useCallback(async () => {
+    setLoadingCloudRooms(true)
+    try {
+      const res = await cloudApi.listRooms()
+      setCloudRooms(res.rooms)
+    } catch {
+      /* Offline or expired session handled gracefully. */
+    } finally {
+      setLoadingCloudRooms(false)
+    }
+  }, [])
+  useEffect(() => {
+    let cancelled = false
+    void (async () => {
+      try {
+        const [caps, me] = await Promise.all([
+          cloudApi.capabilities().catch(() => ({ passwordAuth: true, emailOtpEnabled: false, emailProvider: null })),
+          cloudApi.me().catch(() => ({ user: null, preferences: null, roomCount: 0, favoriteCount: 0 })),
+        ])
+        if (cancelled) return
+        setAuthCaps(caps)
+        if (me.user) {
+          setCloudUser(me.user)
+          if (me.preferences) {
+            skipPrefSyncRef.current = true
+            benchmark.applyCloudPreferences(me.preferences)
+          }
+          await refreshCloudRooms()
+        }
+      } catch { /* Offline local-first mode remains available. */ }
+    })()
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [refreshCloudRooms])
+  useEffect(() => {
+    const shareSlug = new URLSearchParams(window.location.search).get('share')?.trim()
+    if (!shareSlug) return
+    let cancelled = false
+    void (async () => {
+      try {
+        const res = await cloudApi.getSharedRoom(shareSlug)
+        if (cancelled || !res.sharedRoom.room) return
+        const imported = parseRoom(res.sharedRoom.room)
+        skipAutoSyncRef.current = true
+        setWorkspace(state => ({
+          active: imported.presetId,
+          rooms: { ...state.rooms, [imported.presetId]: imported },
+        }))
+        benchmark.selectDistrict(res.sharedRoom.districtId)
+        setSharedPreview(res.sharedRoom)
+        setActiveCloudRoomId(null)
+        setAngle(imported.loft.enabled ? 2 : 0)
+        setCameraRevision(n => n + 1)
+        notify(`已载入 ${res.sharedRoom.authorName || '好友'} 分享的房型「${res.sharedRoom.title}」`)
+      } catch {
+        if (!cancelled) notify('分享链接不存在或已关闭。')
+      }
+    })()
+    return () => { cancelled = true }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+  useEffect(() => {
+    if (!cloudUser) return
+    if (skipPrefSyncRef.current) {
+      skipPrefSyncRef.current = false
+      return
+    }
+    const timer = window.setTimeout(() => {
+      void cloudApi.savePreferences({
+        districtId: benchmark.district.id,
+        hubId: benchmark.hub.id,
+        meters: benchmark.metro.meters,
+        commercialId: benchmark.commercial.id,
+      }).catch(() => { /* Keep local preferences silently if offline. */ })
+    }, 1200)
+    return () => window.clearTimeout(timer)
+  }, [cloudUser, benchmark.district.id, benchmark.hub.id, benchmark.metro.meters, benchmark.commercial.id])
+  useEffect(() => {
+    if (!cloudUser || !activeCloudRoom || sharedPreview) return
+    if (skipAutoSyncRef.current) {
+      skipAutoSyncRef.current = false
+      return
+    }
+    setCloudSyncState('syncing')
+    const timer = window.setTimeout(() => {
+      void cloudApi.updateRoom(activeCloudRoom.id, {
+        title: activeCloudRoom.title,
+        communityTag: activeCloudRoom.communityTag,
+        notes: activeCloudRoom.notes,
+        isFavorite: activeCloudRoom.isFavorite,
+        districtId: benchmark.district.id,
+        areaSqm: Number(areas.gross.toFixed(2)),
+        monthlyRent: room.lease.monthlyRent || benchmark.price.market,
+        roomfitScore: report.score,
+        room,
+      }).then(res => {
+        setCloudRooms(prev => prev.map(item => (item.id === res.room.id ? { ...item, ...res.room } : item)))
+        setCloudSyncState('synced')
+      }).catch(() => {
+        setCloudSyncState('idle')
+      })
+    }, 1800)
+    return () => window.clearTimeout(timer)
+  }, [cloudUser, activeCloudRoom, sharedPreview, room, benchmark.district.id, benchmark.price.market, areas.gross, report.score])
   useEffect(() => {
     try {
       localStorage.setItem(storageKey, JSON.stringify({ version: 6, ...workspace }))
@@ -174,6 +300,8 @@ export default function App() {
   const switchRoom = (id: string) => {
     if (id === workspace.active) return
     setToast('')
+    setActiveCloudRoomId(null)
+    setCloudSyncState('idle')
     setWorkspace(prev => ({ active: id, rooms: { ...prev.rooms, [id]: prev.rooms[id] || createPreset(id) } }))
     resetFloors(); resetCamera(); setHand(false); setAngle((workspace.rooms[id] || previews.find(r => r.presetId === id))?.loft.enabled ? 2 : 0)
   }
@@ -209,7 +337,7 @@ export default function App() {
   }
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || menu || manualCopy ||
+      if (e.ctrlKey || e.metaKey || e.altKey || e.isComposing || menu || manualCopy || vaultOpen ||
           (e.target instanceof HTMLElement && (e.target.closest('input,textarea,select') || e.target.isContentEditable))) return
       if (!selected || view === 'first' || (mini && tab !== 'home') || e.defaultPrevented) return
       if (e.key === 'Escape') { setSelected(null); return }
@@ -295,6 +423,7 @@ export default function App() {
   const rightProps = { room, report, benchmarkCard, onRoomChange: setRoom, onExportReport: () => void exportAction('markdown') }
   const features = <RoomFeatures room={room} onRoomChange={changeRoom}/>
   const actionMenu = menu && <div id="export-menu" className="export-menu" aria-label="方案操作">
+    <button onClick={() => { setMenu(false); setVaultOpen(true) }}><Cloud/><span>云端收藏与房型库<small>{cloudUser ? `${cloudUser.displayName} · ${cloudRooms.length} 套方案` : 'Cloudflare D1 持久化'}</small></span></button>
     {mini && <>
       <button onClick={() => { setMenu(false); openTab('home'); resetRoom() }}><RotateCcw/>重置当前房型</button>
       <button onClick={() => { setMenu(false); fileInput.current?.click() }}><Upload/>导入方案</button>
@@ -340,7 +469,7 @@ export default function App() {
       </div>
       </div>
       {view === 'first' ? <FirstPerson key={room.presetId + '-' + cameraRevision} room={room} orientationMemory={orientationMemory}
-        floor={activeFloor} onFloorChange={setFloor} active={(!mini || tab === 'home') && !menu && !manualCopy}/> : <><div className={'artboard' + (hand ? ' hand-mode' : '') + (grid ? '' : ' grid-off')}>
+        floor={activeFloor} onFloorChange={setFloor} active={(!mini || tab === 'home') && !menu && !manualCopy && !vaultOpen}/> : <><div className={'artboard' + (hand ? ' hand-mode' : '') + (grid ? '' : ' grid-off')}>
         {room.loft.enabled && <div className="floor-switch" role="group" aria-label="显示楼层">{view === '2d'
           ? ([1, 2] as const).map(n => <button key={n} aria-pressed={floor === n} onClick={() => {setFloor(n); setSelected(null); resetCamera()}}>{n === 1 ? '1F 一层' : '2F 二层阁楼'}</button>)
           : (['all', 1, 2] as const).map(n => <button key={n} aria-pressed={isoFilter === n} onClick={() => {setIsoFilter(n); if (n !== 'all') setFloor(n); setSelected(null); resetCamera()}}>{n === 'all' ? '全屋双层' : '仅看 ' + n + 'F'}</button>)}</div>}
@@ -407,11 +536,69 @@ export default function App() {
       <div className="shortcuts"><Keyboard size={15} /><span>快捷操作</span><span><kbd>R</kbd> 旋转</span><span><kbd>↑↓←→</kbd> 微调</span><span><kbd>Del</kbd> 删除</span></div></>}
     </section>
   )
+  const loadCloudRoom = (detail: SavedRoomDetail) => {
+    if (!detail.room) {
+      notify('该云端房型数据不完整。')
+      return
+    }
+    try {
+      const parsed = parseRoom(detail.room)
+      skipAutoSyncRef.current = true
+      setWorkspace(state => ({
+        active: parsed.presetId,
+        rooms: { ...state.rooms, [parsed.presetId]: parsed },
+      }))
+      benchmark.selectDistrict(detail.districtId)
+      setActiveCloudRoomId(detail.id)
+      setSharedPreview(null)
+      setCloudSyncState('synced')
+      resetFloors()
+      resetCamera()
+      setAngle(parsed.loft.enabled ? 2 : 0)
+      setCameraRevision(n => n + 1)
+      setHand(false)
+      notify(`已从云端载入「${detail.title}」`)
+    } catch {
+      notify('解析云端房型失败，请重试。')
+    }
+  }
+  const exitSharedPreview = () => {
+    setSharedPreview(null)
+    const nextUrl = new URL(window.location.href)
+    nextUrl.searchParams.delete('share')
+    window.history.replaceState({}, '', nextUrl.toString())
+  }
+  const sharedBanner = sharedPreview && (
+    <div className="cv-share-banner" role="region" aria-label="好友分享房型提示">
+      <div>
+        <strong>正在查看 {sharedPreview.authorName || '好友'} 分享的房型：{sharedPreview.title}</strong>
+        <small>{sharedPreview.communityTag ? sharedPreview.communityTag + ' · ' : ''}¥{sharedPreview.monthlyRent.toLocaleString('zh-CN')}/月 · {sharedPreview.areaSqm.toFixed(1)}㎡</small>
+      </div>
+      <div className="cv-share-banner-actions">
+        <button type="button" className="cv-btn compact primary" onClick={() => setVaultOpen(true)}><Bookmark size={12}/>收藏到我的云端</button>
+        <button type="button" className="cv-btn compact" onClick={exitSharedPreview}>退出预览</button>
+      </div>
+    </div>
+  )
+  const miniCloudActions = (
+    <div className="cv-mini-bar" aria-label="云端收藏快捷操作">
+      <button type="button" className="cv-mini-btn primary" onClick={() => setVaultOpen(true)}>
+        <Bookmark size={13} />
+        {activeCloudRoom ? (cloudSyncState === 'syncing' ? '云端同步中…' : '已云端收藏 · 管理') : '收藏此房型'}
+      </button>
+      <button type="button" className="cv-mini-btn" onClick={() => setVaultOpen(true)}>
+        {cloudUser && <i className="cv-dot" aria-hidden="true" />}
+        <Cloud size={13} />
+        {cloudUser ? `房型库 (${cloudRooms.length})` : '云端登录'}
+      </button>
+    </div>
+  )
   const notice = toast && <div role="status" className="notice"><CheckCheck size={16} />{toast}<button title="关闭提示" aria-label="关闭提示" onClick={() => setToast('')}><X size={14} /></button></div>
   return <>
     {mini ? <MiniShell room={room} tab={tab} onTab={openTab} onPreset={switchRoom} area={areas.net} score={report.score}
       shortDistrict={benchmark.shortName} districtName={benchmark.district.district} rent={benchmark.price.market}
       hubName={benchmark.hub.name} commute={benchmark.selected.commute} features={features}
+      cloudActions={miniCloudActions} sharedBanner={sharedBanner}
       onWide={() => switchShell('desktop')} cameraRevision={cameraRevision} capsule={capsule} canvas={canvas} notice={notice}
       panel={tab === 'space' || tab === 'furniture' ? <LeftPanel {...leftProps} section={tab}/> :
         tab === 'risks' || tab === 'rent' ? <RightPanel key={tab} {...rightProps} section={tab}/> : null}/>
@@ -425,6 +612,10 @@ export default function App() {
           <span className={'summary-pill budget-pill' + (report.total > room.budget ? ' over' : '')}>{report.total > room.budget ? '预算超支' : '预算剩余'} <b>¥{Math.abs(room.budget - report.total).toLocaleString('zh-CN')}</b></span>
         </div>
         <div className="header-actions">
+          <button type="button" className="action-button" onClick={() => setVaultOpen(true)}>
+            <Cloud size={15} />
+            <span>{cloudUser ? `云端房型库 (${cloudRooms.length})` : '云端收藏 / 登录'}</span>
+          </button>
           <button className="action-button mini-mode-toggle" onClick={() => switchShell('miniapp')}><Smartphone size={15}/>小程序视图</button>
           <button type="button" className="action-button reset-button" aria-label="重置当前房型" title="重置当前房型" onClick={resetRoom}><RotateCcw size={15} /><span>重置</span></button>
           <button className="action-button import-button" aria-label="导入方案" title="导入 JSON 方案" onClick={() => fileInput.current?.click()}><Upload size={15} /><span>导入</span></button>
@@ -437,9 +628,10 @@ export default function App() {
       </div>
     </header>
     <main className="workspace">
+      {sharedBanner}
       <section aria-labelledby="page-title" className="room-section">
         <div className="page-intro"><div><h1 id="page-title">租房空间实验室</h1><p>选择户型，摆放家具，提前体验入住后的空间。</p></div>
-          <span className={'saved-status' + (!saved ? ' save-error' : '')}><CircleCheck size={14} />{saved ? '已自动保存到本机' : '本地保存不可用'}</span>
+          <span className={'saved-status' + (!saved ? ' save-error' : '')}><CircleCheck size={14} />{cloudUser && activeCloudRoom ? (cloudSyncState === 'syncing' ? '正在同步到 Cloudflare D1…' : '已实时同步至 Cloudflare D1') : saved ? '已自动保存到本机' : '本地保存不可用'}</span>
         </div>
         <div className="preset-grid" aria-label="房间预设">{PRESETS.map((preset, i) => {
           const active = workspace.active === preset.id
@@ -466,6 +658,58 @@ export default function App() {
     <input ref={fileInput} className="sr-only" type="file" tabIndex={-1} aria-label="导入 JSON 方案" accept=".json,application/json"
       onChange={e => { void importFile(e.target.files?.[0]); e.target.value = '' }} />
     {exporting && <div hidden aria-hidden="true"><Plan floor={activeFloor} room={room} diagnostics={report} svgRef={planRef} grid={grid} zones={zones} /></div>}
+    <CloudVault
+      open={vaultOpen}
+      onClose={() => setVaultOpen(false)}
+      user={cloudUser}
+      capabilities={authCaps}
+      rooms={cloudRooms}
+      loadingRooms={loadingCloudRooms}
+      activeCloudRoom={activeCloudRoom}
+      currentRoom={room}
+      currentAreaSqm={areas.gross}
+      currentScore={report.score}
+      currentDistrictId={benchmark.district.id}
+      currentDistrictName={benchmark.district.district}
+      currentRent={benchmark.price.market}
+      districts={benchmark.dataset.areas.map(a => ({ id: a.id, district: a.district }))}
+      onAuthSuccess={(user, prefs) => {
+        setCloudUser(user)
+        if (prefs) {
+          skipPrefSyncRef.current = true
+          benchmark.applyCloudPreferences(prefs)
+        }
+        void refreshCloudRooms()
+      }}
+      onLogout={async () => {
+        await cloudApi.logout()
+        setCloudUser(null)
+        setCloudRooms([])
+        setActiveCloudRoomId(null)
+        setCloudSyncState('idle')
+        notify('已退出云端账号')
+      }}
+      onRefreshRooms={refreshCloudRooms}
+      onLoadRoom={loadCloudRoom}
+      onSavedRoom={detail => {
+        setCloudRooms(prev => {
+          const exists = prev.some(r => r.id === detail.id)
+          if (exists) return prev.map(r => (r.id === detail.id ? { ...r, ...detail } : r))
+          return [detail, ...prev]
+        })
+        setActiveCloudRoomId(detail.id)
+        setSharedPreview(null)
+        setCloudSyncState('synced')
+      }}
+      onDeletedRoom={id => {
+        setCloudRooms(prev => prev.filter(r => r.id !== id))
+        if (activeCloudRoomId === id) {
+          setActiveCloudRoomId(null)
+          setCloudSyncState('idle')
+        }
+      }}
+      onNotify={notify}
+    />
     <dialog ref={dialog} className="copy-dialog" onClose={() => setManualCopy('')}>
       <div><h2>完整看房与布局报告</h2><IconButton label="关闭清单" onClick={() => dialog.current?.close()}><X /></IconButton></div>
       <p>浏览器未开放剪贴板权限。选中下方清单即可复制。</p>

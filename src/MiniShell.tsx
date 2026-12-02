@@ -27,10 +27,11 @@ type Props = {
   room: Room; tab: MiniTab; onTab: (tab: MiniTab) => void; onPreset: (id: string) => void
   area: number; score: number; districtName: string; shortDistrict: string; rent: number
   features: ReactNode; hubName: string; commute: number
+  cloudActions?: ReactNode; sharedBanner?: ReactNode
   onWide: () => void; cameraRevision: number; capsule: ReactNode; canvas: ReactNode; panel: ReactNode; notice: ReactNode
 }
 export function MiniShell({ room, tab, onTab, onPreset, area, score, districtName, shortDistrict, rent,
-  features, hubName, commute, onWide, cameraRevision, capsule, canvas, panel, notice }: Props) {
+  features, hubName, commute, cloudActions, sharedBanner, onWide, cameraRevision, capsule, canvas, panel, notice }: Props) {
   const open = tab !== 'home'
   const activeIndex = Math.max(0, tabs.findIndex(t => t.id === tab))
   const scroll = useRef<HTMLElement>(null)
@@ -111,6 +112,7 @@ export function MiniShell({ room, tab, onTab, onPreset, area, score, districtNam
           inert={open}
           aria-hidden={open || undefined}
         >
+          {sharedBanner}
           <div className="mini-presets" aria-label="房间预设" ref={presets}>
             {PRESETS.map(p => <button key={p.id} aria-pressed={room.presetId === p.id}
               onClick={() => onPreset(p.id)}>{presetPills[p.id]}</button>)}
@@ -130,6 +132,7 @@ export function MiniShell({ room, tab, onTab, onPreset, area, score, districtNam
                 <MapPin size={14} aria-hidden="true"/><span>{districtName} 参考</span>
                 <strong>¥{rent.toLocaleString('zh-CN')}</strong><span>/月 · 通勤约 {commute} 分</span><ChevronRight size={13}/>
               </button>
+              {cloudActions}
             </section>
             <div className="mini-quick-grid" aria-label="快捷操作">
               {actions.map(({ id, label, detail, icon: Icon }) => <button key={id} className={'mini-action mini-action-' + id}

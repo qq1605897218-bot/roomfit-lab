@@ -1,0 +1,36 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "app",
+  "main": "./worker/index.ts",
+  "compatibility_date": "2026-12-02",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "roomfit-lab-db",
+      "database_id": "5ca3fcdb-1a0d-48a8-9402-780ec0ad2c1c",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "vars": {
+    "APP_PUBLIC_URL": "https://app.roomfit-lab.workers.dev",
+    "ALLOWED_ORIGINS": "https://app.roomfit-lab.workers.dev,https://qq1605897218-bot.github.io,http://127.0.0.1:4175,http://localhost:4175,http://localhost:5173"
+  },
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  }
+}

@@ -5,6 +5,7 @@ import { initLiquidGlassFX } from './iosGlass'
 import './styles.css'
 import './miniShell.css'
 import './polish.css'
+import './cloudVault.css'
 
 initLiquidGlassFX()
 createRoot(document.getElementById('root')!).render(<StrictMode><App /></StrictMode>)

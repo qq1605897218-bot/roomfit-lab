@@ -1,5 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { roomAreas, type Room } from './model'
+import { resolveApiBase } from './cloudApi'
 
 const tiers = ['area10', 'area20', 'area30', 'loft35'] as const
 type Tier = typeof tiers[number]
@@ -164,15 +165,24 @@ export function useRentBenchmarks(room: Room) {
   useEffect(() => {
     const controller = new AbortController()
     async function refresh() {
-      try {
-        const response = await fetch('./data/rent-benchmarks.json', { cache: 'no-cache', signal: controller.signal })
-        if (!response.ok) throw new Error('Benchmark request failed')
-        const data: unknown = await response.json()
-        if (!isDataset(data)) throw new Error('Incomplete benchmark dataset')
-        if (!controller.signal.aborted) setDataset(data)
-      } catch {
-        if (!controller.signal.aborted) setOffline(true)
+      const apiBase = resolveApiBase()
+      const endpoints = [`${apiBase}/api/rents`, './data/rent-benchmarks.json']
+      for (const endpoint of endpoints) {
+        try {
+          const response = await fetch(endpoint, { cache: 'no-cache', signal: controller.signal })
+          if (!response.ok) continue
+          const data: unknown = await response.json()
+          if (!isDataset(data)) continue
+          if (!controller.signal.aborted) {
+            setDataset(data)
+            setOffline(false)
+          }
+          return
+        } catch {
+          /* Fall through to next endpoint or build-time snapshot. */
+        }
       }
+      if (!controller.signal.aborted) setOffline(true)
     }
     void refresh()
     return () => controller.abort()
@@ -201,11 +211,26 @@ export function useRentBenchmarks(room: Room) {
     } catch { /* Preferences still work in this session if storage is unavailable. */ }
   }, [district.id, preferences])
 
-  function updatePreferences(patch: Partial<Preferences>) {
+  const updatePreferences = useCallback((patch: Partial<Preferences>) => {
     setPreferences(previous => ({ ...previous, ...patch }))
-  }
+  }, [])
+  const applyCloudPreferences = useCallback((cloud: {
+    districtId: string
+    hubId: string
+    meters: number
+    commercialId: string
+  }) => {
+    const validDistrict = dataset.areas.find(a => a.id === cloud.districtId)?.id
+    if (validDistrict) selectDistrict(validDistrict)
+    setPreferences(prev => ({
+      hubId: dataset.workHubs.find(h => h.id === cloud.hubId)?.id ?? prev.hubId,
+      meters: metroOptions.find(m => m.meters === cloud.meters)?.meters ?? prev.meters,
+      commercialId: commercialOptions.find(c => c.id === cloud.commercialId)?.id ?? prev.commercialId,
+    }))
+  }, [dataset.areas, dataset.workHubs])
   return {
     dataset, district, shortName: district.district.replace(/(新区|区)$/, ''), price, tier, offline,
     features, hub, metro, commercial, selected, matches, recommended, selectDistrict, updatePreferences,
+    applyCloudPreferences,
   }
 }
