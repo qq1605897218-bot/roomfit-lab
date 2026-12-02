@@ -1,0 +1,13 @@
+node_modules/
+dist/
+*.local
+*.tsbuildinfo
+.DS_Store
+Thumbs.db
+*.log
+
+# Internal development specs & iteration reports
+SPEC.md
+UPGRADE_*.md
+codex_*.md
+button_test_report.md

@@ -1,0 +1,1152 @@
+/* ==========================================================================
+   Unified Radius Scale (--r-shell / --r-card / --r-control / --r-inner / --r-pill)
+   Custom Rounded Select Dropdown + Interactive Canvas Micro-Effects
+   ========================================================================== */
+
+:root {
+  --r-shell: 24px;
+  --r-card: 16px;
+  --r-control: 12px;
+  --r-inner: 8px;
+  --r-pill: 999px;
+}
+
+/* --- 1. Unify Radii Across Entire App --- */
+.mini-frame { border-radius: var(--r-shell) !important; }
+.mini-sheet { border-radius: var(--r-shell) var(--r-shell) 0 0 !important; }
+
+.canvas-card,
+.rf-panel-column,
+.preset-card,
+.rent-benchmark,
+.export-menu,
+.copy-dialog,
+.artboard,
+.fp-frame {
+  border-radius: var(--r-card) !important;
+}
+
+.action-button,
+.view-switch,
+.rf-lifecycle-tabs,
+.rf-field-input,
+.rf-area,
+.bath-areas,
+.area-summary,
+.rf-score-row,
+.rf-lease-totals > div,
+.rf-copy-report,
+.rf-catalog-row,
+.rf-policy,
+.mini-action,
+.mini-features,
+.rent-chips button,
+.rent-top-list button,
+.rent-quotes > div,
+.rent-apply button,
+.rent-districts button,
+.fp-camera-strip,
+.fp-minimap,
+.fp-zoom-tools,
+.fp-pad button,
+.fp-hud > div,
+.canvas-tools,
+.floor-switch,
+.angle-switch,
+.quick-bar {
+  border-radius: var(--r-control) !important;
+}
+
+.view-switch button,
+.rf-lifecycle-tabs button,
+.bath-options button,
+.rf-edit-actions button,
+.rf-lock,
+.rf-view-entry input,
+.rf-catalog-tabs button,
+.fp-camera-strip button,
+.fp-yaw button,
+.floor-switch button,
+.mini-action i,
+.quick-actions button,
+.icon-button,
+.rf-furniture-icon,
+.rf-count {
+  border-radius: var(--r-inner) !important;
+}
+
+.mini-presets button,
+.mini-location,
+.mini-wide,
+.mini-capsule,
+.mini-capsule button,
+.mini-score,
+.mini-sheet-head button,
+.rf-status,
+.rf-level,
+.fp-direction,
+.bath-toggle i {
+  border-radius: var(--r-pill) !important;
+}
+
+/* --- 2. Unified Custom Rounded Select Dropdown --- */
+.rf-cselect {
+  position: relative;
+  width: 100%;
+  min-width: 0;
+}
+
+.rf-cselect-trigger {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  padding: 0 11px;
+  border: 1px solid #e4ded5;
+  border-radius: var(--r-control);
+  background: #ffffff;
+  color: #1c1917;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 550;
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 1px 2px rgba(28, 25, 23, 0.03);
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease, transform 0.12s ease;
+}
+
+.rf-cselect.is-compact .rf-cselect-trigger {
+  height: 30px;
+  padding: 0 9px;
+  gap: 5px;
+  font-size: 11.5px;
+  border-radius: var(--r-inner);
+}
+
+.rf-cselect-trigger:hover {
+  border-color: #c2ae98;
+  background: #fffdfb;
+}
+
+.rf-cselect.is-open .rf-cselect-trigger {
+  border-color: #9f7147;
+  box-shadow: 0 0 0 3px rgba(176, 125, 79, 0.14);
+}
+
+.rf-cselect-icon {
+  flex: none;
+  color: #9a6c42;
+}
+
+.rf-cselect-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.rf-cselect-label.is-placeholder {
+  color: #8c8277;
+  font-weight: 450;
+}
+
+.rf-cselect-chevron {
+  flex: none;
+  color: #7c7267;
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.rf-cselect.is-open .rf-cselect-chevron {
+  transform: rotate(180deg);
+  color: #8a5e3b;
+}
+
+.rf-cselect-menu {
+  position: absolute;
+  z-index: 60;
+  left: 0;
+  right: 0;
+  top: calc(100% + 6px);
+  min-width: 148px;
+  max-height: 256px;
+  overflow-y: auto;
+  margin: 0;
+  padding: 5px;
+  list-style: none;
+  border: 1px solid #e4ded5;
+  border-radius: var(--r-control);
+  background: rgba(255, 255, 255, 0.98);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 14px 36px rgba(28, 25, 23, 0.13), 0 2px 8px rgba(28, 25, 23, 0.05);
+  transform-origin: top center;
+  animation: rf-dropdown-in 0.17s cubic-bezier(0.22, 1, 0.36, 1);
+  scrollbar-width: thin;
+  scrollbar-color: #d7cfc4 transparent;
+}
+
+.rf-cselect.is-up .rf-cselect-menu {
+  top: auto;
+  bottom: calc(100% + 6px);
+  transform-origin: bottom center;
+}
+
+.rf-cselect-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: var(--r-inner);
+  background: transparent;
+  color: #3a332d;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.12s ease, color 0.12s ease;
+}
+
+.rf-cselect-option:hover:not(:disabled) {
+  background: #f5f1ea;
+  color: #1c1917;
+}
+
+.rf-cselect-option.is-active {
+  background: #f2ebe0;
+  color: #795232;
+  font-weight: 650;
+}
+
+.rf-cselect-option:disabled {
+  color: #a89f96;
+  cursor: default;
+}
+
+@keyframes rf-dropdown-in {
+  from { opacity: 0; transform: translateY(-5px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Clean Rent Work Hub wrapper without double native arrow */
+.rent-work-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+.rent-work-field > span {
+  color: var(--rent-muted);
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.rent-feature-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-top: 6px;
+}
+.rent-feature-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: var(--r-pill);
+  font-size: 10.5px;
+  font-weight: 600;
+  background: #f2ece3;
+  color: #7c5636;
+}
+.rent-feature-tag.is-discount {
+  background: #eaf3ed;
+  color: #2c6555;
+}
+.rent-feature-tag.is-neutral {
+  background: #f3f1ec;
+  color: #6f665e;
+}
+
+/* Angle switch compact custom select */
+.angle-switch .rf-cselect {
+  width: 72px;
+}
+.angle-switch .rf-cselect-menu {
+  min-width: 96px;
+  right: 0;
+  left: auto;
+}
+
+/* --- 3. Interactive Canvas Click & Action Visual Effects --- */
+.rf-ripple-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 9;
+  border-radius: inherit;
+}
+
+.rf-ripple {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  margin-left: -7px;
+  margin-top: -7px;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.rf-ripple::before,
+.rf-ripple::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+}
+
+.rf-ripple::before {
+  background: radial-gradient(circle, rgba(176, 125, 79, 0.55) 0%, rgba(176, 125, 79, 0) 70%);
+  animation: rf-ripple-core 0.46s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.rf-ripple::after {
+  border: 1.8px solid rgba(176, 125, 79, 0.78);
+  box-shadow: 0 0 12px rgba(176, 125, 79, 0.25);
+  animation: rf-ripple-ring 0.54s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes rf-ripple-core {
+  0% { transform: scale(0.7); opacity: 0.95; }
+  100% { transform: scale(3.4); opacity: 0; }
+}
+
+@keyframes rf-ripple-ring {
+  0% { transform: scale(0.6); opacity: 0.9; }
+  70% { opacity: 0.4; }
+  100% { transform: scale(5.4); opacity: 0; }
+}
+
+/* First-person camera viewfinder zoom flash */
+.fp-zoom-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 78px;
+  height: 40px;
+  padding: 0 14px;
+  border-radius: var(--r-control);
+  background: rgba(28, 25, 23, 0.62);
+  backdrop-filter: blur(8px);
+  color: #fffdf8;
+  font-size: 14px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 0 6px 22px rgba(28, 25, 23, 0.24);
+  animation: fp-zoom-pop 0.56s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.fp-zoom-flash::before,
+.fp-zoom-flash::after {
+  content: '';
+  position: absolute;
+  width: 8px;
+  height: 16px;
+  border-color: rgba(247, 231, 206, 0.85);
+  border-style: solid;
+}
+.fp-zoom-flash::before {
+  left: 5px;
+  border-width: 1.5px 0 1.5px 1.5px;
+  border-radius: 3px 0 0 3px;
+}
+.fp-zoom-flash::after {
+  right: 5px;
+  border-width: 1.5px 1.5px 1.5px 0;
+  border-radius: 0 3px 3px 0;
+}
+
+@keyframes fp-zoom-pop {
+  0% { opacity: 0; transform: translate(-50%, -50%) scale(0.86); }
+  22% { opacity: 1; transform: translate(-50%, -50%) scale(1.03); }
+  75% { opacity: 0.95; transform: translate(-50%, -50%) scale(1); }
+  100% { opacity: 0; transform: translate(-50%, -50%) scale(0.96); }
+}
+
+/* First-person directional step edge glow */
+.fp-step-pulse {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 8;
+  border-radius: inherit;
+  animation: fp-step-fade 0.34s ease-out forwards;
+}
+.fp-step-pulse.dir-forward { background: radial-gradient(ellipse at 50% 0%, rgba(176, 125, 79, 0.22), transparent 58%); }
+.fp-step-pulse.dir-backward { background: radial-gradient(ellipse at 50% 100%, rgba(176, 125, 79, 0.22), transparent 58%); }
+.fp-step-pulse.dir-left { background: radial-gradient(ellipse at 0% 50%, rgba(176, 125, 79, 0.22), transparent 52%); }
+.fp-step-pulse.dir-right { background: radial-gradient(ellipse at 100% 50%, rgba(176, 125, 79, 0.22), transparent 52%); }
+
+@keyframes fp-step-fade {
+  0% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* Tactile press micro-feedback on consumer buttons */
+.mini-action,
+.mini-presets button,
+.mini-features button,
+.rent-chips button,
+.rent-top-list button,
+.rent-apply button,
+.fp-pad button,
+.fp-zoom-tools button,
+.action-button {
+  transition: transform 0.12s ease, border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+}
+
+.mini-action:active,
+.mini-presets button:active,
+.mini-features button:active,
+.rent-chips button:active,
+.rent-top-list button:active,
+.rent-apply button:active,
+.fp-pad button:active,
+.fp-zoom-tools button:active,
+.action-button:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-cselect-menu,
+  .rf-ripple::before,
+  .rf-ripple::after,
+  .fp-zoom-flash,
+  .fp-step-pulse,
+  .mini-sheet,
+  .mini-frame .notice {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   iOS 26 HIG Interaction & Liquid Glass Layer
+   - Floating Liquid Glass TabBar & Chrome
+   - Spring-Animated Sliding Segmented Controls (UISegmentedControl)
+   - 1:1 Pull-to-Dismiss PageSheet + Parent Depth Scale-Back
+   - Dynamic Island Toast + iOS UISwitch + Liquid Glass Context Menus
+   ========================================================================== */
+
+:root {
+  --ios-spring: cubic-bezier(0.32, 1.18, 0.42, 1);
+  --ios-sheet-spring: cubic-bezier(0.22, 1.06, 0.36, 1);
+  --ios-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+  --ios-glass-bg: rgba(255, 253, 249, 0.76);
+  --ios-glass-rim: rgba(255, 255, 255, 0.86);
+  --ios-glass-border: rgba(28, 25, 23, 0.08);
+  --ios-glass-shadow: 0 10px 30px rgba(28, 25, 23, 0.11), 0 2px 6px rgba(28, 25, 23, 0.05), inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+/* 1. Translucent Frosted Top Navigation Chrome */
+.mini-header,
+.app-header {
+  background: rgba(255, 254, 251, 0.80) !important;
+  backdrop-filter: blur(22px) saturate(185%);
+  -webkit-backdrop-filter: blur(22px) saturate(185%);
+}
+
+/* 2. Floating Liquid Glass Bottom TabBar (iOS 26 signature floating capsule) */
+.mini-frame .mini-scroll {
+  padding-bottom: 84px;
+  transform-origin: top center;
+  transition: transform 0.36s var(--ios-sheet-spring), border-radius 0.32s ease, filter 0.32s ease;
+}
+
+.mini-frame .mini-scroll.is-receded {
+  border-radius: var(--r-card);
+  filter: brightness(0.96);
+}
+
+.mini-frame .mini-scroll.is-dragging {
+  transition: none !important;
+}
+
+.mini-frame .mini-tabbar {
+  position: absolute;
+  left: 14px;
+  right: 14px;
+  bottom: calc(12px + env(safe-area-inset-bottom));
+  z-index: 12;
+  padding: 4px;
+  border: 1px solid var(--ios-glass-border);
+  border-radius: var(--r-pill) !important;
+  background: var(--ios-glass-bg);
+  backdrop-filter: blur(26px) saturate(195%);
+  -webkit-backdrop-filter: blur(26px) saturate(195%);
+  box-shadow: var(--ios-glass-shadow);
+  overflow: hidden;
+}
+
+.mini-tabbar-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc((100% - 8px) / 5);
+  border-radius: var(--r-pill);
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(247, 241, 232, 0.88));
+  box-shadow: 0 3px 10px rgba(28, 25, 23, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.98);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.42s var(--ios-spring);
+}
+
+.mini-frame .mini-tabbar button {
+  position: relative;
+  z-index: 1;
+  min-height: 46px;
+  border-radius: var(--r-pill);
+  color: #6b635a;
+  transition: color 0.2s ease, transform 0.16s var(--ios-spring);
+}
+
+.mini-frame .mini-tabbar button:active {
+  transform: scale(0.92);
+}
+
+.mini-frame .mini-tabbar button[aria-pressed='true'] {
+  color: #1c1917;
+  font-weight: 650;
+}
+
+.mini-frame .mini-tabbar button[aria-pressed='true'] svg {
+  color: #8f6037;
+  animation: ios-tab-bounce 0.38s var(--ios-spring);
+}
+
+@keyframes ios-tab-bounce {
+  0% { transform: scale(0.84) translateY(1px); }
+  55% { transform: scale(1.12) translateY(-1.5px); }
+  100% { transform: scale(1) translateY(0); }
+}
+
+/* 3. iOS PageSheet 1:1 Pull-to-Dismiss & Spring Presentation */
+.mini-frame .mini-scrim {
+  background: rgba(24, 21, 18, 0.26);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  transition: opacity 0.26s ease;
+}
+
+.mini-frame .mini-scrim.is-dragging {
+  transition: none;
+}
+
+.mini-frame .mini-sheet {
+  height: calc(100% - 22px);
+  padding-bottom: 76px;
+  background: rgba(247, 246, 242, 0.96);
+  backdrop-filter: blur(22px) saturate(160%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  box-shadow: 0 -14px 42px rgba(28, 25, 23, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+  transition: transform 0.36s var(--ios-sheet-spring);
+  animation: ios-sheet-up 0.36s var(--ios-sheet-spring);
+}
+
+.mini-frame .mini-sheet.is-dragging {
+  transition: none !important;
+  animation: none !important;
+}
+
+@keyframes ios-sheet-up {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+
+.mini-frame .mini-sheet-head {
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+  background: rgba(255, 254, 251, 0.88);
+  backdrop-filter: blur(18px);
+}
+
+.mini-frame .mini-sheet.is-dragging .mini-sheet-head {
+  cursor: grabbing;
+}
+
+.mini-frame .mini-handle {
+  width: 38px;
+  height: 4.5px;
+  background: rgba(120, 110, 98, 0.34);
+  transition: width 0.2s var(--ios-spring), background-color 0.2s ease;
+}
+
+.mini-frame .mini-sheet-head:hover .mini-handle,
+.mini-frame .mini-sheet.is-dragging .mini-handle {
+  width: 48px;
+  background: rgba(143, 96, 55, 0.55);
+}
+
+/* 4. iOS Spring-Sliding Segmented Controls (UISegmentedControl) */
+.ios-segmented {
+  position: relative;
+  display: flex;
+  padding: 3px !important;
+  background: rgba(235, 230, 222, 0.72) !important;
+  box-shadow: inset 0 1px 2px rgba(28, 25, 23, 0.05);
+}
+
+.ios-seg-thumb {
+  position: absolute;
+  top: 3px;
+  bottom: 3px;
+  left: 3px;
+  border-radius: var(--r-inner);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(28, 25, 23, 0.10), 0 1px 2px rgba(28, 25, 23, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  pointer-events: none;
+  z-index: 0;
+  transition: transform 0.36s var(--ios-spring);
+}
+
+.ios-segmented > button {
+  position: relative;
+  z-index: 1;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-color: transparent !important;
+  transition: color 0.2s ease, transform 0.14s var(--ios-spring);
+}
+
+.ios-segmented > button:active {
+  transform: scale(0.96);
+}
+
+.view-switch.ios-segmented .ios-seg-thumb {
+  background: #1c1917;
+  box-shadow: 0 3px 10px rgba(28, 25, 23, 0.22);
+}
+
+.view-switch.ios-segmented > button.active,
+.view-switch.ios-segmented > button[aria-pressed='true'] {
+  color: #fffdf9 !important;
+}
+
+.rf-lifecycle-tabs.ios-segmented > button[aria-selected='true'] {
+  color: #1c1917 !important;
+  font-weight: 650;
+}
+
+/* 5. Liquid Glass Floating Controls on Canvas */
+.mini-frame .canvas-tools,
+.fp-pad button,
+.fp-zoom-tools,
+.fp-direction,
+.fp-minimap,
+.floor-switch,
+.angle-switch,
+.quick-bar {
+  background: var(--ios-glass-bg) !important;
+  backdrop-filter: blur(20px) saturate(185%) !important;
+  -webkit-backdrop-filter: blur(20px) saturate(185%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.76) !important;
+  box-shadow: 0 6px 20px rgba(28, 25, 23, 0.10), inset 0 1px 0 var(--ios-glass-rim) !important;
+}
+
+/* 6. iOS Context Menu Liquid Glass */
+.rf-cselect-menu,
+.export-menu {
+  background: rgba(255, 254, 251, 0.88) !important;
+  backdrop-filter: blur(28px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(28px) saturate(195%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow: 0 18px 44px rgba(28, 25, 23, 0.16), 0 2px 8px rgba(28, 25, 23, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  animation: ios-menu-pop 0.22s var(--ios-spring) !important;
+}
+
+@keyframes ios-menu-pop {
+  from { opacity: 0; transform: translateY(-6px) scale(0.93); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* 7. iOS Dynamic Island Floating Toast */
+.mini-frame .notice {
+  top: 64px !important;
+  bottom: auto !important;
+  left: 50% !important;
+  right: auto !important;
+  transform: translateX(-50%);
+  max-width: calc(100% - 32px);
+  z-index: 30;
+  padding: 9px 15px !important;
+  border-radius: var(--r-pill) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  background: rgba(24, 22, 20, 0.90) !important;
+  backdrop-filter: blur(22px) saturate(180%);
+  -webkit-backdrop-filter: blur(22px) saturate(180%);
+  color: #fffdf8 !important;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.12) !important;
+  animation: ios-island-drop 0.36s var(--ios-spring);
+}
+
+.mini-frame .notice svg:first-child {
+  color: #52d68a;
+}
+
+.mini-frame .notice button {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+@keyframes ios-island-drop {
+  0% { opacity: 0; transform: translate(-50%, -18px) scale(0.84); }
+  100% { opacity: 1; transform: translate(-50%, 0) scale(1); }
+}
+
+/* 8. iOS UISwitch Spring Toggles */
+.bath-toggle i {
+  width: 34px !important;
+  height: 20px !important;
+  padding: 2px !important;
+  background: #d5cfc6 !important;
+  transition: background-color 0.24s var(--ios-ease);
+}
+
+.bath-toggle i::after {
+  width: 16px !important;
+  height: 16px !important;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.18);
+  transition: transform 0.32s var(--ios-spring), width 0.16s ease;
+}
+
+.bath-toggle:active i::after {
+  width: 19px !important;
+}
+
+.bath-toggle[aria-pressed='true'] i {
+  background: #2f7a65 !important;
+  justify-content: flex-start !important;
+}
+
+.bath-toggle[aria-pressed='true'] i::after {
+  transform: translateX(14px);
+}
+
+.bath-toggle[aria-pressed='true']:active i::after {
+  transform: translateX(11px);
+}
+
+/* ==========================================================================
+   iOS 27 Global Liquid Glass System
+   - Warm Luminous Ambient Backdrop (Refracts Through Translucent Glass)
+   - Multi-Layer Translucent Crystal Sheets & Panels
+   - Pointer-Tracked Specular Glass Glint (--gx / --gy) + Click Liquid Burst
+   - Glossy Tinted Liquid Glass Buttons, Selected Pills & Price Pop
+   ========================================================================== */
+
+/* Ambient light field so frosted glass layers visibly refract soft color & light */
+body,
+.mini-stage {
+  background:
+    radial-gradient(620px 460px at 14% 12%, rgba(219, 234, 240, 0.72), transparent 62%),
+    radial-gradient(560px 440px at 88% 18%, rgba(244, 224, 198, 0.68), transparent 60%),
+    radial-gradient(640px 480px at 52% 92%, rgba(220, 236, 226, 0.65), transparent 64%),
+    #f3f1ec !important;
+}
+
+.mini-frame {
+  background:
+    radial-gradient(280px 240px at 12% 16%, rgba(213, 232, 239, 0.68), transparent 72%),
+    radial-gradient(260px 240px at 90% 24%, rgba(245, 224, 196, 0.66), transparent 72%),
+    radial-gradient(300px 260px at 48% 88%, rgba(215, 235, 224, 0.62), transparent 74%),
+    #f5f3ee !important;
+  border: 1px solid rgba(255, 255, 255, 0.85) !important;
+  box-shadow:
+    0 28px 72px rgba(28, 25, 23, 0.13),
+    0 4px 16px rgba(28, 25, 23, 0.06),
+    inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+}
+
+/* Layer 1: Translucent Frosted Liquid Glass Sheet (replaces opaque beige sheet!) */
+.mini-frame .mini-sheet {
+  background:
+    radial-gradient(260px 200px at 16% 18%, rgba(226, 240, 245, 0.42), transparent 70%),
+    radial-gradient(240px 200px at 86% 62%, rgba(247, 231, 210, 0.42), transparent 72%),
+    rgba(250, 249, 246, 0.72) !important;
+  backdrop-filter: blur(34px) saturate(195%) !important;
+  -webkit-backdrop-filter: blur(34px) saturate(195%) !important;
+  border-top: 1px solid rgba(255, 255, 255, 0.92) !important;
+  box-shadow:
+    0 -16px 48px rgba(28, 25, 23, 0.14),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+.mini-frame .mini-sheet-head {
+  background: rgba(255, 255, 255, 0.54) !important;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.72) !important;
+  box-shadow: inset 0 -1px 0 rgba(28, 25, 23, 0.05);
+}
+
+/* Layer 2: Elevated Translucent Crystal Cards */
+.rf-panel-column,
+.canvas-card,
+.rent-benchmark,
+.preset-card {
+  background: rgba(255, 255, 255, 0.62) !important;
+  backdrop-filter: blur(22px) saturate(175%);
+  -webkit-backdrop-filter: blur(22px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    0 8px 26px rgba(28, 25, 23, 0.06),
+    0 1px 3px rgba(28, 25, 23, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+.rf-panel,
+.rf-panel-head {
+  background: transparent !important;
+}
+
+.rf-panel-head {
+  border-bottom: 1px solid rgba(28, 25, 23, 0.06) !important;
+}
+
+/* Layer 3: Global Liquid Glass Interactive Buttons (Pointer Specular Sheen + Click Liquid Burst) */
+.rent-chips button,
+.rent-top-list button,
+.rent-apply button,
+.rent-districts button,
+.mini-action,
+.mini-presets button,
+.mini-features button,
+.rf-cselect-trigger,
+.rf-catalog-row,
+.bath-options button,
+.rf-edit-actions button,
+.rf-copy-report,
+.action-button {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  --gx: 50%;
+  --gy: 20%;
+}
+
+/* Specular light dome following pointer + top glass rim */
+.rent-chips button::before,
+.rent-top-list button::before,
+.rent-apply button::before,
+.rent-districts button::before,
+.mini-action::before,
+.mini-presets button::before,
+.mini-features button::before,
+.rf-cselect-trigger::before,
+.rf-catalog-row::before,
+.bath-options button::before,
+.rf-edit-actions button::before,
+.rf-copy-report::before,
+.action-button::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  border-radius: inherit;
+  background:
+    radial-gradient(120px circle at var(--gx) var(--gy), rgba(255, 255, 255, 0.65), transparent 62%),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 46%, transparent 60%);
+  opacity: 0.72;
+  transition: opacity 0.22s ease;
+}
+
+/* Click liquid highlight burst ring */
+.rent-chips button::after,
+.rent-top-list button::after,
+.rent-apply button::after,
+.rent-districts button::after,
+.mini-action::after,
+.mini-presets button::after,
+.mini-features button::after,
+.rf-cselect-trigger::after,
+.rf-catalog-row::after,
+.bath-options button::after,
+.rf-edit-actions button::after,
+.rf-copy-report::after,
+.action-button::after {
+  content: '';
+  position: absolute;
+  left: var(--gx);
+  top: var(--gy);
+  width: 18px;
+  height: 18px;
+  margin-left: -9px;
+  margin-top: -9px;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 0;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.85) 0%, rgba(176, 125, 79, 0.34) 45%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.4);
+}
+
+.is-glass-burst::after {
+  animation: ios-liquid-burst 0.46s cubic-bezier(0.16, 1, 0.3, 1) forwards !important;
+}
+
+@keyframes ios-liquid-burst {
+  0% { opacity: 0.95; transform: scale(0.4); }
+  55% { opacity: 0.55; transform: scale(5.6); }
+  100% { opacity: 0; transform: scale(8.2); }
+}
+
+.rent-chips button > *,
+.rent-top-list button > *,
+.rent-apply button > *,
+.rent-districts button > *,
+.mini-action > *,
+.rf-cselect-trigger > *,
+.rf-catalog-row > *,
+.bath-options button > *,
+.rf-edit-actions button > *,
+.rf-copy-report > *,
+.action-button > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Unselected Translucent Glass Button Surface */
+.rent-chips button,
+.rent-top-list button,
+.mini-action,
+.mini-presets button:not([aria-pressed='true']),
+.rf-cselect-trigger,
+.rf-catalog-row,
+.bath-options button,
+.rf-edit-actions button,
+.action-button:not(.primary) {
+  background: rgba(255, 255, 255, 0.66) !important;
+  backdrop-filter: blur(16px) saturate(175%);
+  -webkit-backdrop-filter: blur(16px) saturate(175%);
+  border: 1px solid rgba(255, 255, 255, 0.86) !important;
+  box-shadow:
+    0 3px 10px rgba(28, 25, 23, 0.05),
+    0 1px 2px rgba(28, 25, 23, 0.04),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(28, 25, 23, 0.04) !important;
+  transition: transform 0.24s var(--ios-spring), box-shadow 0.22s ease, border-color 0.2s ease, background-color 0.2s ease !important;
+}
+
+.mini-presets button[aria-pressed='true'] {
+  background: linear-gradient(165deg, rgba(64, 53, 43, 0.92), rgba(30, 26, 22, 0.96)) !important;
+  border: 1px solid rgba(255, 244, 228, 0.28) !important;
+  color: #fffdf9 !important;
+  box-shadow:
+    0 8px 18px rgba(28, 25, 23, 0.20),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+.mini-presets button[aria-pressed='true']:hover {
+  background: linear-gradient(165deg, rgba(76, 63, 51, 0.94), rgba(38, 33, 28, 0.98)) !important;
+}
+
+.rent-chips button:hover,
+.rent-top-list button:hover,
+.mini-action:hover,
+.mini-presets button:hover,
+.rf-cselect-trigger:hover,
+.rf-catalog-row:hover,
+.bath-options button:hover {
+  transform: translateY(-1.5px);
+  background: rgba(255, 255, 255, 0.84) !important;
+  box-shadow:
+    0 8px 20px rgba(28, 25, 23, 0.08),
+    0 1px 3px rgba(28, 25, 23, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+.rent-chips button:active,
+.rent-top-list button:active,
+.mini-action:active,
+.rent-apply button:active,
+.rf-copy-report:active,
+.action-button:active {
+  transform: scale(0.955) !important;
+}
+
+/* Selected Liquid Glass Tinted Pills (Unmistakable Glossy Depth!) */
+.rent-chips button[aria-pressed='true'] {
+  background: linear-gradient(155deg, rgba(186, 134, 84, 0.24), rgba(255, 248, 238, 0.84)) !important;
+  border: 1px solid rgba(164, 114, 68, 0.52) !important;
+  color: #5a381b !important;
+  box-shadow:
+    0 8px 20px rgba(154, 108, 66, 0.18),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.95),
+    inset 0 -1px 0 rgba(154, 108, 66, 0.14) !important;
+}
+
+.rent-chips button[aria-pressed='true'] strong {
+  color: #4f2f14 !important;
+}
+
+.rent-top-list button[aria-pressed='true'],
+.rent-districts button[aria-pressed='true'] {
+  background: linear-gradient(155deg, rgba(47, 118, 96, 0.20), rgba(244, 252, 248, 0.88)) !important;
+  border: 1px solid rgba(47, 118, 96, 0.46) !important;
+  box-shadow:
+    0 8px 20px rgba(47, 118, 96, 0.16),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 rgba(47, 118, 96, 0.12) !important;
+}
+
+.bath-options button[aria-pressed='true'] {
+  background: linear-gradient(155deg, rgba(47, 118, 96, 0.18), rgba(255, 255, 255, 0.88)) !important;
+  border: 1px solid rgba(47, 118, 96, 0.44) !important;
+  box-shadow:
+    0 6px 16px rgba(47, 118, 96, 0.14),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96) !important;
+}
+
+/* Liquid Glass Quote Tiles & Animated Price Pop */
+.rent-quotes > div {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.78), rgba(243, 238, 229, 0.62)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 4px 14px rgba(28, 25, 23, 0.05),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+.rent-price-pop {
+  display: inline-block;
+  animation: ios-price-pop 0.34s var(--ios-spring);
+}
+
+@keyframes ios-price-pop {
+  0% { opacity: 0.45; transform: translateY(4px) scale(0.95); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Liquid Glass Primary & Secondary Apply CTAs */
+.rent-apply button:first-child {
+  background: rgba(255, 255, 255, 0.78) !important;
+  border: 1px solid rgba(164, 114, 68, 0.42) !important;
+  color: #6b4728 !important;
+  box-shadow:
+    0 4px 14px rgba(154, 108, 66, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 0.98) !important;
+}
+
+.rent-apply button:last-child,
+.rf-copy-report,
+.action-button.primary {
+  background: linear-gradient(165deg, rgba(132, 92, 56, 0.90), rgba(92, 62, 37, 0.94)) !important;
+  border: 1px solid rgba(255, 240, 222, 0.36) !important;
+  color: #fffdf9 !important;
+  box-shadow:
+    0 10px 24px rgba(108, 72, 42, 0.28),
+    0 2px 6px rgba(28, 25, 23, 0.10),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.42),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.16) !important;
+}
+
+.action-button.primary {
+  background: linear-gradient(165deg, rgba(44, 40, 36, 0.90), rgba(22, 20, 18, 0.95)) !important;
+  box-shadow:
+    0 10px 24px rgba(28, 25, 23, 0.24),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.32) !important;
+}
+
+.rent-apply button:last-child:hover,
+.rf-copy-report:hover,
+.action-button.primary:hover {
+  transform: translateY(-1.5px);
+  filter: brightness(1.06);
+  box-shadow:
+    0 14px 30px rgba(108, 72, 42, 0.34),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.52) !important;
+}
+
+/* Liquid Glass Feature Adjustment Pills & Segmented Container */
+.rent-feature-tag {
+  background: rgba(255, 255, 255, 0.68) !important;
+  border: 1px solid rgba(176, 125, 79, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.92);
+}
+
+.rent-feature-tag.is-discount {
+  background: rgba(232, 246, 239, 0.78) !important;
+  border-color: rgba(47, 118, 96, 0.26);
+}
+
+.ios-segmented {
+  background: rgba(230, 224, 214, 0.56) !important;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(255, 255, 255, 0.66) !important;
+}
+
+.ios-seg-thumb {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.96), rgba(250, 248, 244, 0.88)) !important;
+  box-shadow:
+    0 4px 12px rgba(28, 25, 23, 0.10),
+    inset 0 1px 0 rgba(255, 255, 255, 1) !important;
+}
+
+.view-switch.ios-segmented .ios-seg-thumb {
+  background: linear-gradient(165deg, #2d2926, #181513) !important;
+  box-shadow:
+    0 6px 16px rgba(28, 25, 23, 0.26),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28) !important;
+}
+
+/* Enhanced Floating Liquid Glass Bottom TabBar Specular Sheen */
+.mini-frame .mini-tabbar {
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.72), rgba(248, 245, 239, 0.64)) !important;
+  border: 1px solid rgba(255, 255, 255, 0.88) !important;
+  box-shadow:
+    0 14px 36px rgba(28, 25, 23, 0.14),
+    0 2px 8px rgba(28, 25, 23, 0.06),
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+    inset 0 -1px 0 rgba(28, 25, 23, 0.05) !important;
+}
+
+@media (max-width: 520px) {
+  .mini-frame .mini-tabbar {
+    left: 12px;
+    right: 12px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rf-cselect-menu,
+  .export-menu,
+  .rf-ripple::before,
+  .rf-ripple::after,
+  .fp-zoom-flash,
+  .fp-step-pulse,
+  .mini-sheet,
+  .mini-frame .notice,
+  .mini-tabbar-pill,
+  .ios-seg-thumb,
+  .mini-frame .mini-scroll,
+  .mini-frame .mini-tabbar button svg,
+  .bath-toggle i::after,
+  .is-glass-burst::after,
+  .rent-price-pop {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+

@@ -1,0 +1,316 @@
+{
+  "city": "上海",
+  "timezone": "Asia/Shanghai",
+  "updatedAt": "2026-12-01 14:26",
+  "sourceSummary": "覆盖全上海 16 个行政区 2026 年公开租赁市场参考均价与上海市保障性租赁住房“不高于同地段市场价 9 折”基准，附地铁距离与商圈溢价修正系数",
+  "cityMedianRent": 5000,
+  "avgUnitPricePerSqm": 92,
+  "workHubs": [
+    { "id": "lujiazui", "name": "陆家嘴金融城", "districtId": "pudong", "x": 62, "y": 50 },
+    { "id": "zhangjiang", "name": "张江科学城", "districtId": "pudong", "x": 74, "y": 56 },
+    { "id": "xujiahui", "name": "徐家汇 / 漕河泾", "districtId": "xuhui", "x": 48, "y": 58 },
+    { "id": "jingan-cbd", "name": "静安寺 / 南京西路", "districtId": "jingan", "x": 51, "y": 49 },
+    { "id": "renmin", "name": "人民广场 / 新天地", "districtId": "huangpu", "x": 56, "y": 51 },
+    { "id": "hongqiao", "name": "大虹桥商务区", "districtId": "qingpu", "x": 30, "y": 52 },
+    { "id": "wujiaochang", "name": "五角场 / 杨浦滨江", "districtId": "yangpu", "x": 63, "y": 37 },
+    { "id": "qintan", "name": "前滩 / 世博园", "districtId": "pudong", "x": 55, "y": 62 },
+    { "id": "xinzhuang", "name": "莘庄 / 紫竹高新", "districtId": "minhang", "x": 41, "y": 69 },
+    { "id": "shibei", "name": "市北高新 / 大宁", "districtId": "jingan", "x": 52, "y": 40 }
+  ],
+  "areas": [
+    {
+      "id": "huangpu",
+      "tierGroup": "核心市中心",
+      "district": "黄浦区",
+      "name": "黄浦 · 人民广场/新天地",
+      "tag": "全市顶级核心商圈",
+      "metroLines": ["1号线", "2号线", "8号线", "10号线", "13号线"],
+      "hasMajorHub": true,
+      "x": 56,
+      "y": 51,
+      "unitPricePerSqm": 148,
+      "rents": {
+        "area10": { "market": 4100, "affordable": 3500, "delta": 0, "range": "3,500–4,800" },
+        "area20": { "market": 6600, "affordable": 5600, "delta": 0, "range": "5,800–7,800" },
+        "area30": { "market": 8600, "affordable": 7300, "delta": 0, "range": "7,500–10,200" },
+        "loft35": { "market": 9600, "affordable": 8150, "delta": 0, "range": "8,500–11,500" }
+      }
+    },
+    {
+      "id": "jingan",
+      "tierGroup": "核心市中心",
+      "district": "静安区",
+      "name": "静安 · 静安寺/大宁",
+      "tag": "南京西路核心商圈",
+      "metroLines": ["1号线", "2号线", "7号线", "12号线", "14号线"],
+      "hasMajorHub": true,
+      "x": 51,
+      "y": 47,
+      "unitPricePerSqm": 138,
+      "rents": {
+        "area10": { "market": 3800, "affordable": 3250, "delta": 0, "range": "3,200–4,500" },
+        "area20": { "market": 6100, "affordable": 5200, "delta": 0, "range": "5,200–7,400" },
+        "area30": { "market": 8100, "affordable": 6900, "delta": 0, "range": "6,800–9,400" },
+        "loft35": { "market": 9100, "affordable": 7750, "delta": 0, "range": "7,800–10,800" }
+      }
+    },
+    {
+      "id": "xuhui",
+      "tierGroup": "核心市中心",
+      "district": "徐汇区",
+      "name": "徐汇 · 徐家汇/漕河泾",
+      "tag": "轨交密集·大厂与商业兼具",
+      "metroLines": ["1号线", "9号线", "11号线", "12号线"],
+      "hasMajorHub": true,
+      "x": 49,
+      "y": 58,
+      "unitPricePerSqm": 126,
+      "rents": {
+        "area10": { "market": 3350, "affordable": 2850, "delta": 0, "range": "2,800–4,000" },
+        "area20": { "market": 5300, "affordable": 4500, "delta": 0, "range": "4,500–6,200" },
+        "area30": { "market": 6900, "affordable": 5850, "delta": 0, "range": "6,000–8,200" },
+        "loft35": { "market": 7900, "affordable": 6700, "delta": 0, "range": "6,800–9,000" }
+      }
+    },
+    {
+      "id": "changning",
+      "tierGroup": "核心市中心",
+      "district": "长宁区",
+      "name": "长宁 · 中山公园/古北",
+      "tag": "成熟品质社区·近虹桥",
+      "metroLines": ["2号线", "3号线", "4号线", "10号线"],
+      "hasMajorHub": true,
+      "x": 43,
+      "y": 52,
+      "unitPricePerSqm": 124,
+      "rents": {
+        "area10": { "market": 3300, "affordable": 2800, "delta": 0, "range": "2,800–3,900" },
+        "area20": { "market": 5200, "affordable": 4400, "delta": 0, "range": "4,500–6,100" },
+        "area30": { "market": 6800, "affordable": 5800, "delta": 0, "range": "5,800–8,000" },
+        "loft35": { "market": 7600, "affordable": 6450, "delta": 0, "range": "6,600–8,800" }
+      }
+    },
+    {
+      "id": "pudong",
+      "tierGroup": "核心扩展与强产业",
+      "district": "浦东新区",
+      "name": "浦东 · 张江/前滩/陆家嘴",
+      "tag": "金融与科技产业主战场",
+      "metroLines": ["2号线", "6号线", "7号线", "11号线", "13号线", "18号线"],
+      "hasMajorHub": true,
+      "x": 68,
+      "y": 55,
+      "unitPricePerSqm": 106,
+      "rents": {
+        "area10": { "market": 2800, "affordable": 2400, "delta": 0, "range": "2,400–3,400" },
+        "area20": { "market": 4600, "affordable": 3950, "delta": 0, "range": "3,900–5,600" },
+        "area30": { "market": 5900, "affordable": 5000, "delta": 0, "range": "5,100–7,000" },
+        "loft35": { "market": 7200, "affordable": 6100, "delta": 0, "range": "6,400–8,500" }
+      }
+    },
+    {
+      "id": "putuo",
+      "tierGroup": "核心扩展与强产业",
+      "district": "普陀区",
+      "name": "普陀 · 长寿路/真如",
+      "tag": "内中环轨交枢纽·商圈成熟",
+      "metroLines": ["3号线", "4号线", "7号线", "11号线", "13号线", "14号线"],
+      "hasMajorHub": true,
+      "x": 44,
+      "y": 44,
+      "unitPricePerSqm": 104,
+      "rents": {
+        "area10": { "market": 2750, "affordable": 2350, "delta": 0, "range": "2,300–3,300" },
+        "area20": { "market": 4500, "affordable": 3850, "delta": 0, "range": "3,900–5,300" },
+        "area30": { "market": 5700, "affordable": 4850, "delta": 0, "range": "5,000–6,600" },
+        "loft35": { "market": 6600, "affordable": 5600, "delta": 0, "range": "5,800–7,600" }
+      }
+    },
+    {
+      "id": "hongkou",
+      "tierGroup": "核心扩展与强产业",
+      "district": "虹口区",
+      "name": "虹口 · 北外滩/瑞虹",
+      "tag": "滨江更新快·紧邻人民广场",
+      "metroLines": ["3号线", "4号线", "8号线", "10号线", "12号线"],
+      "hasMajorHub": true,
+      "x": 58,
+      "y": 44,
+      "unitPricePerSqm": 112,
+      "rents": {
+        "area10": { "market": 2950, "affordable": 2500, "delta": 0, "range": "2,500–3,600" },
+        "area20": { "market": 4850, "affordable": 4100, "delta": 0, "range": "4,200–5,700" },
+        "area30": { "market": 6200, "affordable": 5250, "delta": 0, "range": "5,400–7,200" },
+        "loft35": { "market": 7100, "affordable": 6050, "delta": 0, "range": "6,200–8,200" }
+      }
+    },
+    {
+      "id": "yangpu",
+      "tierGroup": "核心扩展与强产业",
+      "district": "杨浦区",
+      "name": "杨浦 · 五角场/新江湾",
+      "tag": "大学城商圈·互联网大厂聚集",
+      "metroLines": ["8号线", "10号线", "12号线", "18号线"],
+      "hasMajorHub": true,
+      "x": 63,
+      "y": 38,
+      "unitPricePerSqm": 102,
+      "rents": {
+        "area10": { "market": 2700, "affordable": 2300, "delta": 0, "range": "2,200–3,200" },
+        "area20": { "market": 4450, "affordable": 3800, "delta": 0, "range": "3,800–5,200" },
+        "area30": { "market": 5650, "affordable": 4800, "delta": 0, "range": "4,900–6,500" },
+        "loft35": { "market": 6500, "affordable": 5500, "delta": 0, "range": "5,600–7,500" }
+      }
+    },
+    {
+      "id": "minhang",
+      "tierGroup": "近郊轨交通勤",
+      "district": "闵行区",
+      "name": "闵行 · 莘庄/七宝/古美",
+      "tag": "徐汇长宁外溢·高性价比热门",
+      "metroLines": ["1号线", "5号线", "9号线", "12号线", "15号线"],
+      "hasMajorHub": true,
+      "x": 42,
+      "y": 67,
+      "unitPricePerSqm": 88,
+      "rents": {
+        "area10": { "market": 2250, "affordable": 1900, "delta": 0, "range": "1,800–2,700" },
+        "area20": { "market": 4000, "affordable": 3400, "delta": 0, "range": "3,500–4,800" },
+        "area30": { "market": 5100, "affordable": 4350, "delta": 0, "range": "4,400–6,000" },
+        "loft35": { "market": 5700, "affordable": 4850, "delta": 0, "range": "4,900–6,600" }
+      }
+    },
+    {
+      "id": "baoshan",
+      "tierGroup": "近郊轨交通勤",
+      "district": "宝山区",
+      "name": "宝山 · 大华/共康/顾村",
+      "tag": "北部刚需重镇·1/7号线通勤",
+      "metroLines": ["1号线", "3号线", "7号线", "15号线"],
+      "hasMajorHub": false,
+      "x": 49,
+      "y": 29,
+      "unitPricePerSqm": 74,
+      "rents": {
+        "area10": { "market": 1950, "affordable": 1650, "delta": 0, "range": "1,600–2,400" },
+        "area20": { "market": 3350, "affordable": 2850, "delta": 0, "range": "2,800–4,000" },
+        "area30": { "market": 4300, "affordable": 3650, "delta": 0, "range": "3,700–5,000" },
+        "loft35": { "market": 4900, "affordable": 4150, "delta": 0, "range": "4,200–5,600" }
+      }
+    },
+    {
+      "id": "jiading",
+      "tierGroup": "近郊轨交通勤",
+      "district": "嘉定区",
+      "name": "嘉定 · 南翔/江桥/新城",
+      "tag": "近大虹桥·11/14号线保租房多",
+      "metroLines": ["11号线", "13号线", "14号线"],
+      "hasMajorHub": false,
+      "x": 28,
+      "y": 33,
+      "unitPricePerSqm": 66,
+      "rents": {
+        "area10": { "market": 1750, "affordable": 1500, "delta": 0, "range": "1,400–2,100" },
+        "area20": { "market": 2950, "affordable": 2500, "delta": 0, "range": "2,400–3,600" },
+        "area30": { "market": 3850, "affordable": 3250, "delta": 0, "range": "3,200–4,500" },
+        "loft35": { "market": 4400, "affordable": 3750, "delta": 0, "range": "3,700–5,100" }
+      }
+    },
+    {
+      "id": "songjiang",
+      "tierGroup": "近郊轨交通勤",
+      "district": "松江区",
+      "name": "松江 · 九亭/泗泾/大学城",
+      "tag": "9号线沪漂热门·性价比极高",
+      "metroLines": ["9号线"],
+      "hasMajorHub": false,
+      "x": 26,
+      "y": 72,
+      "unitPricePerSqm": 64,
+      "rents": {
+        "area10": { "market": 1650, "affordable": 1400, "delta": 0, "range": "1,300–2,000" },
+        "area20": { "market": 2800, "affordable": 2350, "delta": 0, "range": "2,200–3,400" },
+        "area30": { "market": 3650, "affordable": 3100, "delta": 0, "range": "3,000–4,300" },
+        "loft35": { "market": 4200, "affordable": 3550, "delta": 0, "range": "3,500–4,900" }
+      }
+    },
+    {
+      "id": "qingpu",
+      "tierGroup": "近郊轨交通勤",
+      "district": "青浦区",
+      "name": "青浦 · 徐泾/赵巷/新城",
+      "tag": "大虹桥辐射·2/17号线",
+      "metroLines": ["2号线", "17号线"],
+      "hasMajorHub": false,
+      "x": 22,
+      "y": 54,
+      "unitPricePerSqm": 72,
+      "rents": {
+        "area10": { "market": 1900, "affordable": 1600, "delta": 0, "range": "1,500–2,400" },
+        "area20": { "market": 3250, "affordable": 2750, "delta": 0, "range": "2,700–4,000" },
+        "area30": { "market": 4200, "affordable": 3550, "delta": 0, "range": "3,500–5,000" },
+        "loft35": { "market": 4800, "affordable": 4100, "delta": 0, "range": "4,000–5,600" }
+      }
+    },
+    {
+      "id": "fengxian",
+      "tierGroup": "远郊生态新城",
+      "district": "奉贤区",
+      "name": "奉贤 · 南桥新城/海湾",
+      "tag": "5号线南延伸·低成本宜居",
+      "metroLines": ["5号线"],
+      "hasMajorHub": false,
+      "x": 54,
+      "y": 86,
+      "unitPricePerSqm": 48,
+      "rents": {
+        "area10": { "market": 1350, "affordable": 1150, "delta": 0, "range": "1,000–1,700" },
+        "area20": { "market": 2200, "affordable": 1850, "delta": 0, "range": "1,800–2,700" },
+        "area30": { "market": 2900, "affordable": 2450, "delta": 0, "range": "2,400–3,400" },
+        "loft35": { "market": 3400, "affordable": 2900, "delta": 0, "range": "2,800–4,000" }
+      }
+    },
+    {
+      "id": "jinshan",
+      "tierGroup": "远郊生态新城",
+      "district": "金山区",
+      "name": "金山 · 石化/金山新城",
+      "tag": "金山铁路直达南站·全城最低",
+      "metroLines": ["金山铁路"],
+      "hasMajorHub": false,
+      "x": 28,
+      "y": 92,
+      "unitPricePerSqm": 40,
+      "rents": {
+        "area10": { "market": 1100, "affordable": 950, "delta": 0, "range": "850–1,400" },
+        "area20": { "market": 1800, "affordable": 1550, "delta": 0, "range": "1,400–2,200" },
+        "area30": { "market": 2400, "affordable": 2050, "delta": 0, "range": "1,900–2,900" },
+        "loft35": { "market": 2800, "affordable": 2400, "delta": 0, "range": "2,300–3,400" }
+      }
+    },
+    {
+      "id": "chongming",
+      "tierGroup": "远郊生态新城",
+      "district": "崇明区",
+      "name": "崇明 · 长兴岛/陈家镇",
+      "tag": "生态海岛·本地产业配套",
+      "metroLines": ["崇明线(建设/接驳)"],
+      "hasMajorHub": false,
+      "x": 76,
+      "y": 14,
+      "unitPricePerSqm": 42,
+      "rents": {
+        "area10": { "market": 1150, "affordable": 980, "delta": 0, "range": "900–1,500" },
+        "area20": { "market": 1900, "affordable": 1600, "delta": 0, "range": "1,500–2,300" },
+        "area30": { "market": 2500, "affordable": 2150, "delta": 0, "range": "2,000–3,000" },
+        "loft35": { "market": 2950, "affordable": 2500, "delta": 0, "range": "2,400–3,500" }
+      }
+    }
+  ],
+  "changelog": [
+    {
+      "date": "2026-12-01",
+      "summary": "扩展覆盖全上海 16 个行政区（黄浦、静安、徐汇、长宁、浦东、普陀、虹口、杨浦、闵行、宝山、嘉定、松江、青浦、奉贤、金山、崇明）市场与保租房基准价，并补充 10 大核心办公地坐标。"
+    }
+  ]
+}
